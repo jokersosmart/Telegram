@@ -2,20 +2,35 @@
 
 這個專案提供一個 Telegram 機器人，讓您可以直接在聊天裡調用 GitHub Copilot CLI。使用者透過選擇工作目錄並輸入提示詞，便能要求 Copilot 撰寫程式、修改檔案或執行指定操作。機器人會即時顯示 Copilot 產生的訊息與工具執行事件。
 
-## 功能簡介
+> **English summary:** A Telegram bot that exposes the GitHub Copilot CLI through the Copilot SDK. Select a working directory, type a prompt, and receive real-time streaming responses and tool-execution events directly in your Telegram chat.
+
+## 功能簡介 · Features
 
 - **目錄選擇**：啟動後先讀取預先設定的目錄模式，展開成可用的工作目錄列表。使用 `/dirs` 列出可用的工作目錄。
 - **提示詞執行**：選擇目錄後，直接輸入文字即可發送到 Copilot。若當前正在處理任務，新的提示詞會排入佇列，等待上一個任務完成後自動執行。
 - **事件回饋**：機器人會轉發 Copilot session 中的各種事件，例如 `assistant.message`、`assistant.message_delta`、`tool.execution_start`、`tool.execution_end` 等。這些事件類型在 Copilot SDK 文件中有說明。
 - **重啟 session**：使用 `/reset` 可以隨時中止當前 Copilot session 並重新啟動。為避免破壞正在進行中的工作，程式會先停止當前 session，期間忽略新的提示詞，待停止完成後再建立新的 session。
 
-## 系統需求
+## 系統需求 · Prerequisites
 
 - **GitHub Copilot CLI**：請先安裝 Copilot CLI，並確保 `copilot` 執行檔可以在 `PATH` 中找到。
 - **Node.js 18 以上**：Copilot SDK 需要 Node.js 18 或更新版本。
 - **Telegram Bot Token**：透過與 [@BotFather](https://t.me/botfather) 對話建立機器人，取得專屬的 token。
 
-## 安裝與設定
+## 技術棧 · Tech Stack
+
+| 類別 | 技術 |
+| ---- | ---- |
+| 語言 | [TypeScript](https://www.typescriptlang.org/) (ESM, strict mode) |
+| 執行環境 | [Node.js](https://nodejs.org/) 18+ |
+| Telegram 整合 | [node-telegram-bot-api](https://github.com/yagop/node-telegram-bot-api) |
+| AI / Copilot | [@github/copilot-sdk](https://www.npmjs.com/package/@github/copilot-sdk) |
+| 目錄展開 | [glob](https://www.npmjs.com/package/glob) |
+| 環境變數 | [dotenv](https://www.npmjs.com/package/dotenv) |
+| 測試框架 | [Jest](https://jestjs.io/) + [ts-jest](https://kulshekhar.github.io/ts-jest/) |
+| 容器化 | [Docker](https://www.docker.com/) (multi-stage build) |
+
+## 安裝與設定 · Installation & Setup
 
 1. **安裝依賴**
 
@@ -107,7 +122,7 @@
 
    若需要在開發期間以 TypeScript 直接執行，可以使用 `npm run dev`（需安裝 `ts-node`）。
 
-## Docker
+## Docker · Docker Deployment
 
 建置映像檔：
 
@@ -138,7 +153,7 @@ Docker on WSL
 docker run --rm -it --env-file .env.docker -v /mnt/g/Projects:/workspace/projects telegram-copilot-bot
 ```
 
-## 可用模型
+## 可用模型 · Available Models
 
 本專案支援以下 Copilot 模型，可透過 `COPILOT_MODEL` 環境變數或 `/model` 指令切換：
 
@@ -159,7 +174,7 @@ docker run --rm -it --env-file .env.docker -v /mnt/g/Projects:/workspace/project
 | `gpt-4.1`              | GPT-4.1                      |
 | `gemini-3-pro-preview` | Gemini 3 Pro Preview         |
 
-## 使用說明
+## 使用說明 · Usage
 
 ### 完整指令一覽
 
@@ -228,7 +243,7 @@ docker run --rm -it --env-file .env.docker -v /mnt/g/Projects:/workspace/project
 - 當上一個提示仍在處理中時，新的提示會自動加入等待佇列，等到 session 進入 idle 後才會依序執行，不會影響正在執行的任務。
 - 觸發 `/reset` 時會清空等待佇列並重啟 session。重啟期間會拒絕新的提示，直到新 session 建立完成。
 
-## 事件說明與範例
+## 事件說明與範例 · Events Reference
 
 本專案會轉發 Copilot SDK 發出的主要事件到 Telegram，以下為各事件的說明與常見範例：
 
@@ -273,7 +288,7 @@ tool.execution_complete 常見的 event.data 格式：
 - 列出目錄：`/dirs`
 - 檢查狀態：`/status` (顯示 session ID、忙碌狀態與等待佇列長度)
 
-## 原理說明
+## 原理說明 · How It Works
 
 ### Copilot SDK
 
@@ -317,7 +332,7 @@ SDK 會發出多種事件，例如 `assistant.message`（助理回覆）、`assi
 
 在本程式中，每個 Telegram 聊天室會維護一個專屬的 Copilot session，包括目前的工作目錄、等待佇列與運行狀態。當有新的訊息到達時，若 session 正忙碌則將訊息加入佇列；當收到 `session.idle` 事件時，程式會自動取出佇列中的下一個提示繼續處理。如此即可實現隨時插入提示詞並排隊執行的功能。
 
-## 專案結構
+## 專案結構 · Project Structure
 
 ```txt
 telegram-copilot-bot/
@@ -334,7 +349,7 @@ telegram-copilot-bot/
 └── README.md              # 本文件
 ```
 
-## 開發指令
+## 開發指令 · Development Commands
 
 | 指令                    | 說明                              |
 | ----------------------- | --------------------------------- |
@@ -345,7 +360,7 @@ telegram-copilot-bot/
 | `npm test`              | 執行 Jest 測試                    |
 | `npm run test:coverage` | 執行測試並產生覆蓋率報告          |
 
-## 自訂與延伸
+## 自訂與延伸 · Customisation
 
 - **修改目錄列表**：編輯 `directories.json` 或設定 `DIRECTORY_PATTERNS` 環境變數即可變更可選擇的目錄。支援萬用字元 (`*` 和 `**`)，例如 `/home/user/projects/*` 代表第一層子目錄，`/home/user/projects/**` 代表遞回搜尋所有子目錄。
 - **調整預設模型**：透過環境變數 `COPILOT_MODEL` 指定 Copilot 模型名稱，例如 `gpt-5`、`claude-sonnet-4.5` 等。
